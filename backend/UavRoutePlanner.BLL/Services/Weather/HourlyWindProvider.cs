@@ -1,30 +1,17 @@
 using ErrorOr;
-using Microsoft.Extensions.Options;
 using UavRoutePlanner.BLL.Interfaces;
 using UavRoutePlanner.BLL.Models.Geo;
-using UavRoutePlanner.BLL.Models.Options;
 using UavRoutePlanner.BLL.Models.Weather;
 using UavRoutePlanner.BLL.Services.Common;
-using UavRoutePlanner.DAL.Entities;
-using UavRoutePlanner.DAL.Interfaces;
 using Errors = UavRoutePlanner.BLL.Messages.Messages.Error;
 
 namespace UavRoutePlanner.BLL.Services;
 
-
-public class HourlyWindProvider(
-    IWeatherSource source,
-    IWeatherForecastRepository forecastRepository,
-    IOptions<OpenMeteoOptions> options,
-    TimeProvider timeProvider) : IHourlyWindProvider
+public class HourlyWindProvider(IWeatherSource source, TimeProvider timeProvider) : IHourlyWindProvider
 {
     private const double MaxAltitudeM = 180;
 
     public const int CoordinateDecimals = 2;
-
-    private const int MinCachedHours = 24;
-
-    private readonly OpenMeteoOptions _options = options.Value;
 
     public async Task<ErrorOr<List<HourlyWind>>> GetHourlyWind(
         GeoPoint point, double altitudeM, CancellationToken ct = default)
@@ -41,61 +28,23 @@ public class HourlyWindProvider(
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var fromUtc = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0, DateTimeKind.Utc);
-        var toUtc = fromUtc.AddDays(_options.ForecastDays);
 
-        var byLevel = await LoadCache(lat, lon, fromUtc, toUtc, ct);
+        var samples = await source.Fetch(lat, lon, fromUtc, ct);
+        if (samples is null)
+            return Error.Failure("WeatherServiceUnavailable", Errors.WeatherServiceUnavailable);
 
-        if (!IsFresh(byLevel, now))
-        {
-            var fetched = await source.Fetch(lat, lon, fromUtc, ct);
-
-            if (fetched is null)
-                return Error.Failure("WeatherServiceUnavailable", Errors.WeatherServiceUnavailable);
-
-            var rows = fetched.Select(s => new WeatherForecastEntity
-            {
-                Latitude = lat,
-                Longitude = lon,
-                ForecastTimeUtc = s.TimeUtc,
-                HeightM = s.HeightM,
-                WindSpeedMs = s.SpeedMs,
-                WindDirectionFromDeg = s.DirectionFromDeg,
-                FetchedAtUtc = now
-            }).ToList();
-
-            await forecastRepository.ReplaceFrom(lat, lon, fromUtc, rows, ct);
-
-            byLevel = GroupByLevel(rows);
-        }
-
-        var hours = BuildHourly(byLevel, altitudeM);
+        var hours = BuildHourly(samples, altitudeM);
 
         return hours.Count == 0
             ? Error.Failure("WeatherServiceUnavailable", Errors.WeatherServiceUnavailable)
             : hours;
     }
 
-    private async Task<Dictionary<int, List<WeatherForecastEntity>>> LoadCache(
-        double lat, double lon, DateTime fromUtc, DateTime toUtc, CancellationToken ct)
+    private List<HourlyWind> BuildHourly(List<WindSample> samples, double altitudeM)
     {
-        var result = new Dictionary<int, List<WeatherForecastEntity>>();
-        foreach (var level in source.LevelsM)
-            result[level] = await forecastRepository.GetRangeAsync(lat, lon, level, fromUtc, toUtc, ct);
-
-        return result;
-    }
-
-    private Dictionary<int, List<WeatherForecastEntity>> GroupByLevel(List<WeatherForecastEntity> rows) =>
-        source.LevelsM.ToDictionary(l => l, l => rows.Where(r => r.HeightM == l).OrderBy(r => r.ForecastTimeUtc).ToList());
-
-    private bool IsFresh(Dictionary<int, List<WeatherForecastEntity>> byLevel, DateTime now) =>
-        byLevel.Values.All(rows =>
-            rows.Count >= MinCachedHours
-            && rows.All(r => now - r.FetchedAtUtc < TimeSpan.FromMinutes(_options.CacheMinutes)));
-
-    private List<HourlyWind> BuildHourly(Dictionary<int, List<WeatherForecastEntity>> byLevel, double altitudeM)
-    {
-        var lookup = byLevel.ToDictionary(p => p.Key, p => p.Value.ToDictionary(r => r.ForecastTimeUtc));
+        var lookup = source.LevelsM.ToDictionary(
+            l => l,
+            l => samples.Where(s => s.HeightM == l).ToDictionary(s => s.TimeUtc));
 
         var commonTimes = lookup.Values
             .Select(d => d.Keys.AsEnumerable())
@@ -107,8 +56,8 @@ public class HourlyWindProvider(
                 time,
                 WindProfile.AtAltitude(
                     source.LevelsM.Select(l => ((double)l, new Wind(
-                        lookup[l][time].WindSpeedMs,
-                        lookup[l][time].WindDirectionFromDeg))).ToList(),
+                        lookup[l][time].SpeedMs,
+                        lookup[l][time].DirectionFromDeg))).ToList(),
                     altitudeM)))
             .ToList();
     }

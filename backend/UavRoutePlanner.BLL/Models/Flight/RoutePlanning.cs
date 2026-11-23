@@ -12,7 +12,6 @@ public sealed record AntColonySettings(
     int IterationsCount,
     double InitialPheromone = 1.0);
 
-
 public sealed record RoutePlanRequest(
     GeoPoint Start,
     GeoPoint Finish,
@@ -23,14 +22,14 @@ public sealed record RoutePlanRequest(
     AntColonySettings Settings,
     int? Seed = null);
 
-
 public sealed record PlannedLeg(int FromNode, int ToNode, LegResult Leg);
-
 
 public sealed record RoutePlan(
     IReadOnlyList<int> VisitedObjects,
     IReadOnlyList<PlannedLeg> Legs,
-    double TotalTimeS);
-
+    double TotalTimeS)
+{
+    public RouteQuality Quality => new(VisitedObjects.Count, TotalTimeS);
+}
 
 public sealed record TimeMatrix(double[,] Times, LegResult?[,] Legs);

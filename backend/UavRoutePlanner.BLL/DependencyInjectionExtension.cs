@@ -6,6 +6,7 @@ using UavRoutePlanner.BLL.Interfaces;
 using UavRoutePlanner.BLL.Models.Options;
 using UavRoutePlanner.BLL.Services;
 using UavRoutePlanner.DAL;
+using UavRoutePlanner.DAL.Interfaces;
 
 namespace UavRoutePlanner.BLL;
 
@@ -41,12 +42,17 @@ public static class DependencyInjectionExtension
 
         services.AddOptions<OpenMeteoOptions>()
             .Bind(configuration.GetSection(OpenMeteoOptions.SectionName));
-        services.AddHttpClient<IWeatherSource, OpenMeteoClient>((sp, client) =>
+        services.AddHttpClient<OpenMeteoClient>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<OpenMeteoOptions>>().Value;
             client.BaseAddress = new Uri(options.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
+        services.AddScoped<IWeatherSource>(sp => new CachedWeatherSource(
+            sp.GetRequiredService<OpenMeteoClient>(),
+            sp.GetRequiredService<IWeatherForecastRepository>(),
+            sp.GetRequiredService<IOptions<OpenMeteoOptions>>(),
+            sp.GetRequiredService<TimeProvider>()));
         services.AddScoped<IHourlyWindProvider, HourlyWindProvider>();
         services.AddScoped<IWeatherForecastService, WeatherForecastService>();
 

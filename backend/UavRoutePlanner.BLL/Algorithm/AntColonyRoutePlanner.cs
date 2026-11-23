@@ -6,7 +6,6 @@ using Errors = UavRoutePlanner.BLL.Messages.Messages.Error;
 
 namespace UavRoutePlanner.BLL.Algorithm;
 
-
 public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePlanner
 {
     public ErrorOr<RoutePlan> Plan(RoutePlanRequest request, CancellationToken ct = default)
@@ -15,7 +14,6 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
         var n = request.Objects.Count;
         var finish = n + 1;
 
-       
         var points = new List<GeoPoint> { request.Start };
         points.AddRange(request.Objects);
         points.Add(request.Finish);
@@ -27,13 +25,11 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
         var times = matrix.Value.Times;
         var legs = matrix.Value.Legs;
 
-        
         if (times[0, finish] > request.MaxTimeS)
             return Error.Validation("TimeBudgetTooSmall", Errors.TimeBudgetTooSmall);
 
         var random = request.Seed is { } seed ? new Random(seed) : new Random();
 
-      
         var etaBeta = new double[n + 2, n + 2];
         for (var i = 0; i < n + 2; i++)
         {
@@ -44,20 +40,17 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
             }
         }
 
-    
         var tau = new double[n + 2, n + 2];
         for (var i = 0; i < n + 2; i++)
             for (var j = 0; j < n + 2; j++)
                 tau[i, j] = settings.InitialPheromone;
 
-       
         List<int> bestRoute = [0, finish];
-        var bestCount = 0;
-        var bestTime = times[0, finish];
+        var bestQuality = new RouteQuality(0, times[0, finish]);
 
         var routes = new List<int>[settings.AntsCount];
         var counts = new int[settings.AntsCount];
-        var routeTimes = new double[settings.AntsCount];
+        var qualities = new RouteQuality[settings.AntsCount];
 
         var visited = new bool[n + 2];
         var candidates = new List<int>(n);
@@ -67,7 +60,6 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
         {
             ct.ThrowIfCancellationRequested();
 
-            
             for (var k = 0; k < settings.AntsCount; k++)
             {
                 Array.Clear(visited);
@@ -77,7 +69,7 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
 
                 while (true)
                 {
-                    
+
                     candidates.Clear();
                     for (var j = 1; j <= n; j++)
                     {
@@ -100,31 +92,25 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
 
                 routes[k] = route;
                 counts[k] = route.Count - 2;
-                routeTimes[k] = elapsed;
+                qualities[k] = new RouteQuality(counts[k], elapsed);
             }
 
-           
             var iterBest = 0;
             for (var k = 1; k < settings.AntsCount; k++)
             {
-                if (counts[k] > counts[iterBest]
-                    || (counts[k] == counts[iterBest] && routeTimes[k] < routeTimes[iterBest]))
+                if (qualities[k].IsBetterThan(qualities[iterBest]))
                     iterBest = k;
             }
 
-            if (counts[iterBest] > bestCount
-                || (counts[iterBest] == bestCount && routeTimes[iterBest] < bestTime))
+            if (qualities[iterBest].IsBetterThan(bestQuality))
             {
                 bestRoute = routes[iterBest];
-                bestCount = counts[iterBest];
-                bestTime = routeTimes[iterBest];
+                bestQuality = qualities[iterBest];
             }
 
-           
             UpdatePheromone(tau, routes, counts, settings);
         }
 
-     
         var plannedLegs = new List<PlannedLeg>();
         for (var m = 0; m < bestRoute.Count - 1; m++)
         {
@@ -134,12 +120,11 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
         }
 
         return new RoutePlan(
-            bestRoute.Skip(1).Take(bestCount).ToList(),
+            bestRoute.Skip(1).Take(bestQuality.ObjectsCount).ToList(),
             plannedLegs,
-            bestTime);
+            bestQuality.TimeS);
     }
 
-   
     private static int ChooseNext(
         int current, List<int> candidates, double[,] tau, double[,] etaBeta, double alpha,
         double[] weights, Random random)
@@ -152,7 +137,6 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
             sum += w;
         }
 
-        
         if (!(sum > 0) || double.IsInfinity(sum))
             return candidates[random.Next(candidates.Count)];
 
@@ -167,7 +151,6 @@ public class AntColonyRoutePlanner(ITimeMatrixBuilder matrixBuilder) : IRoutePla
         return candidates[^1];
     }
 
-  
     private static void UpdatePheromone(
         double[,] tau, List<int>[] routes, int[] counts, AntColonySettings settings)
     {

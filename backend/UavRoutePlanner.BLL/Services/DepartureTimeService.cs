@@ -176,15 +176,10 @@ public class DepartureTimeService(
         {
             if (outcomes[i].IsError) continue;
 
-            if (best is null || IsBetter(outcomes[i].Value, outcomes[best.Value].Value))
+            if (best is null || outcomes[i].Value.Quality.IsBetterThan(outcomes[best.Value].Value.Quality))
                 best = i;
         }
 
         return best;
     }
-
-    private static bool IsBetter(RoutePlan candidate, RoutePlan current) =>
-        candidate.VisitedObjects.Count > current.VisitedObjects.Count
-        || (candidate.VisitedObjects.Count == current.VisitedObjects.Count
-            && candidate.TotalTimeS < current.TotalTimeS);
 }
