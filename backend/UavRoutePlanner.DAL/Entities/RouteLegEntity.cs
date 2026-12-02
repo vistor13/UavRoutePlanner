@@ -2,10 +2,8 @@ using UavRoutePlanner.DAL.Entities.CommonEntity;
 
 namespace UavRoutePlanner.DAL.Entities;
 
-/// <summary>Ділянка побудованого маршруту: перехід у наступну точку з вказаним курсом і часом.</summary>
 public class RouteLegEntity : BaseEntity
 {
-    /// <summary>Порядковий номер ділянки в маршруті.</summary>
     public int Order { get; set; }
 
     public string PointName { get; set; } = string.Empty;

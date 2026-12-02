@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using UavRoutePlanner.BLL.Interfaces;
 using UavRoutePlanner.BLL.Models.Dto.Mission;
 using UavRoutePlanner.BLL.Models.Dto.Route;
@@ -43,7 +42,6 @@ public class CsvFlightTaskFormatter : IFlightTaskFormatter
 
     private static string CsvField(string value)
     {
-        // Захист від виконання формул, якщо файл відкриють у табличному редакторі, плюс стандартне екранування.
         if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@')
             value = "'" + value;
 

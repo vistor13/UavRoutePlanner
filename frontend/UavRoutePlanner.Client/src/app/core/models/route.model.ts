@@ -53,8 +53,10 @@ export interface RouteRequest {
 export interface RouteComparison {
   withWind: RouteResult;
   noWind: RouteResult;
-  objectsLostDueToWind: number;
+  objectsLostWhenWindIgnored: number;
   timeDifferenceS: number;
+  noWindPlannedObjectsCount: number;
+  noWindPlanExceedsLimit: boolean;
 }
 
 export interface DepartureHour {

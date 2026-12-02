@@ -9,4 +9,26 @@ services:
       POSTGRES_USER: user
     volumes:
       - ./db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d UavRoutePlannerDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     container_name: uav_route_planner_db
+
+  api:
+    build:
+      context: ..
+      dockerfile: UavRoutePlanner.API/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Database__ConnectionString: Host=db;Port=5432;Database=UavRoutePlannerDb;Username=user;Password=1234
+      Jwt__SecretKey: change-me-to-a-long-random-secret-key-0123456789
+      Jwt__Issuer: uavRoutePlanner
+    container_name: uav_route_planner_api

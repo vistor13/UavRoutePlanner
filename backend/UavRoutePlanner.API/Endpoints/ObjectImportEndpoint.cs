@@ -12,7 +12,6 @@ public static class ObjectImportEndpoint
             .WithTags("ObjectImport")
             .RequireAuthorization();
 
-        // Розбір файлу CSV або GeoJSON з координатами об'єктів. Нічого не зберігає.
         group.MapPost("import", Import);
     }
 

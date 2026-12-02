@@ -66,6 +66,7 @@ export class MissionViewComponent implements OnInit {
         latitude: object.latitude,
         longitude: object.longitude,
         label: `${object.number}`,
+        name: object.name,
         kind: route ? (visited.has(object.number) ? 'visited' : 'skipped') : 'object'
       });
     }

@@ -45,10 +45,13 @@
     </span>
     <div class="info">
       <span class="label">Wind</span>
-      @if (r.windMode === 'NoWind') {
+      @if (r.windMode === 'NoWind' && r.windSpeedMs === 0) {
         <span class="value small">No wind</span>
       } @else {
         <span class="value small"><app-wind-arrow [speedMs]="r.windSpeedMs" [directionFromDeg]="r.windDirectionFromDeg" /></span>
+        @if (r.windMode === 'NoWind') {
+          <span class="label">Not used in planning</span>
+        }
       }
     </div>
   </article>

@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorMessage } from '../../core/http/error-message';
-import { LogoComponent } from '../../shared/ui/logo.component';
 
 type Mode = 'login' | 'register';
 
@@ -17,7 +16,7 @@ const passwordsMatch = (group: AbstractControl): ValidationErrors | null => {
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, LogoComponent],
+  imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })

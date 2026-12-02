@@ -8,24 +8,30 @@ import { formatDuration } from '../../../core/util/format';
   template: `
     @let c = comparison();
     <section class="card">
-      <h2>Wind impact</h2>
+      <h2>Planning with and without wind</h2>
+      <p class="hint">Both routes are flown in the same wind.</p>
       <div class="grid two">
         <div>
-          <h3>With wind</h3>
+          <h3>Planned with wind</h3>
           <p>{{ c.withWind.visitedObjectsCount }} of {{ c.withWind.totalObjectsCount }} objects</p>
           <p>{{ duration(c.withWind.totalTimeS) }}</p>
           <button type="button" (click)="selected.emit(c.withWind)">Show on map</button>
         </div>
         <div>
-          <h3>No wind</h3>
+          <h3>Planned without wind</h3>
           <p>{{ c.noWind.visitedObjectsCount }} of {{ c.noWind.totalObjectsCount }} objects</p>
           <p>{{ duration(c.noWind.totalTimeS) }}</p>
           <button type="button" (click)="selected.emit(c.noWind)">Show on map</button>
         </div>
       </div>
+      @if (c.noWindPlanExceedsLimit) {
+        <p class="warning">
+          Without wind the route was planned for {{ c.noWindPlannedObjectsCount }} objects, but in this wind the flight
+          would take longer than the time limit, so only {{ c.noWind.visitedObjectsCount }} can be reached.
+        </p>
+      }
       <p class="summary">
-        Objects lost because of wind: <strong>{{ c.objectsLostDueToWind }}</strong>.
-        Time difference: <strong>{{ sign(c.timeDifferenceS) }}{{ duration(abs(c.timeDifferenceS)) }}</strong>.
+        Objects lost when wind is ignored: <strong>{{ c.objectsLostWhenWindIgnored }}</strong>.
       </p>
     </section>
   `
@@ -35,9 +41,4 @@ export class ComparisonPanelComponent {
   readonly selected = output<RouteResult>();
 
   protected readonly duration = formatDuration;
-  protected readonly abs = Math.abs;
-
-  protected sign(seconds: number): string {
-    return seconds > 0 ? '+' : seconds < 0 ? '-' : '';
-  }
 }

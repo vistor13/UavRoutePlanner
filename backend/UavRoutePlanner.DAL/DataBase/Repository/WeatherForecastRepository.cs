@@ -44,8 +44,6 @@ public class WeatherForecastRepository(ApplicationDbContext context)
         }
         catch (DbUpdateException)
         {
-            // Паралельний запит уже зберіг цей самий прогноз (порушення унікального індексу).
-            // Деталі збереження – справа цього рівня, тому BLL про них не знає.
             Context.ChangeTracker.Clear();
         }
     }

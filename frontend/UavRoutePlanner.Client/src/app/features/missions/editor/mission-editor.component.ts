@@ -75,7 +75,7 @@ export class MissionEditorComponent implements OnInit {
     if (finish) result.push({ id: 'finish', ...finish, label: 'F', kind: 'finish' });
 
     this.objects().forEach((object, index) =>
-      result.push({ id: `o${index}`, latitude: object.latitude, longitude: object.longitude, label: `${index + 1}`, kind: 'object' }));
+      result.push({ id: `o${index}`, latitude: object.latitude, longitude: object.longitude, label: `${index + 1}`, name: object.name?.trim() || undefined, kind: 'object' }));
 
     return result;
   });

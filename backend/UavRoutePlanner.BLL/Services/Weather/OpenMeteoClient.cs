@@ -7,7 +7,6 @@ using UavRoutePlanner.BLL.Models.Weather;
 
 namespace UavRoutePlanner.BLL.Services;
 
-/// <summary>Клієнт Open-Meteo: формує запит і розбирає відповідь. Нічого не знає про кеш і базу.</summary>
 public class OpenMeteoClient(HttpClient httpClient, IOptions<OpenMeteoOptions> options) : IWeatherSource
 {
     private static readonly int[] Levels = [10, 80, 120, 180];
@@ -39,7 +38,7 @@ public class OpenMeteoClient(HttpClient httpClient, IOptions<OpenMeteoOptions> o
         }
     }
 
-    /// <summary>Розбирає відповідь Open-Meteo. Години з порожніми (null) значеннями пропускаються.</summary>
+ 
     internal static List<WindSample>? ParseResponse(JsonElement root, DateTime fromUtc)
     {
         if (!root.TryGetProperty("hourly", out var hourly)

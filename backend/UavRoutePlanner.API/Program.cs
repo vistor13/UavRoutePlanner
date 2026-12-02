@@ -1,17 +1,24 @@
+using Microsoft.EntityFrameworkCore;
 using UavRoutePlanner.Api.Extensions;
+using UavRoutePlanner.DAL.DataBase;
 
 internal class Program
 {
-	public static void Main(string[] args)
-	{
-		var builder = WebApplication.CreateBuilder(args);
+    public static void Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
 
-		builder.AddApplicationServices();
+        builder.AddApplicationServices();
 
-		var app = builder.Build();
+        var app = builder.Build();
 
-		app.UseApplicationMiddlewares();
+        using (var scope = app.Services.CreateScope())
+        {
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
+        }
 
-		app.Run();
-	}
+        app.UseApplicationMiddlewares();
+
+        app.Run();
+    }
 }

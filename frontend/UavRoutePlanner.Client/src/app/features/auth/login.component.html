@@ -1,59 +1,10 @@
 <div class="auth-page">
   <div class="auth-shell">
-    <aside class="hero" aria-hidden="false">
-      <picture class="hero-photo">
-        <source srcset="auth/auth-hero.webp" type="image/webp">
-        <img src="auth/auth-hero.jpg" alt="" width="1672" height="941">
+    <aside class="hero">
+      <picture>
+        <source srcset="auth/auth-hero-full.webp" type="image/webp">
+        <img src="auth/auth-hero-full.jpg" alt="UAV Route Planner. Plan routes that respect the weather: wind-aware routing, route comparison, export to Mission Planner, KML and CSV." width="1122" height="1402">
       </picture>
-      <div class="hero-shade"></div>
-
-      <svg class="hero-art" viewBox="0 0 600 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <ellipse cx="90" cy="161" rx="14" ry="4" fill="rgba(0,0,0,0.45)"/>
-        <ellipse cx="330" cy="119" rx="14" ry="4" fill="rgba(0,0,0,0.45)"/>
-        <path class="route" d="M90 160 C 140 166, 190 156, 225 142 C 258 128, 285 130, 330 118"
-              fill="none" stroke="#29b6f6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 9"/>
-        <g transform="translate(330 118)">
-          <g class="pin pin-a">
-            <path d="M0 0 C-14 -20 -22 -30 -22 -42 A22 22 0 1 1 22 -42 C22 -30 14 -20 0 0 Z" fill="#29b6f6" stroke="#fff" stroke-width="2"/>
-            <circle cy="-42" r="8" fill="#fff"/>
-          </g>
-        </g>
-        <g transform="translate(90 160)">
-          <g class="pin pin-b">
-            <path d="M0 0 C-14 -20 -22 -30 -22 -42 A22 22 0 1 1 22 -42 C22 -30 14 -20 0 0 Z" fill="#29b6f6" stroke="#fff" stroke-width="2"/>
-            <circle cy="-42" r="8" fill="#fff"/>
-          </g>
-        </g>
-      </svg>
-
-      <div class="drone-wrap" aria-hidden="true">
-        <span class="drone-shadow"></span>
-        <img class="drone" src="auth/drone.webp" alt="" width="749" height="528">
-      </div>
-
-      <div class="hero-content">
-        <div class="logo">
-          <app-logo [size]="44" />
-          <span>UAV Route Planner</span>
-        </div>
-
-        <h2 class="tagline">Plan routes that respect <span>the weather.</span></h2>
-
-        <ul class="features">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>
-            Wind-aware routing
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M11 20V8M17 20v-9M3 20h18"/></svg>
-            Route comparison
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
-            Export to Mission Planner / KML / CSV
-          </li>
-        </ul>
-      </div>
     </aside>
 
     <section class="panel">

@@ -4,7 +4,6 @@ using UavRoutePlanner.BLL.Models.Dto.Route;
 
 namespace UavRoutePlanner.BLL.Services;
 
-/// <summary>Обирає формувач за форматом із зареєстрованих. Сам формати не знає.</summary>
 public class FlightTaskExporter(IEnumerable<IFlightTaskFormatter> formatters) : IFlightTaskExporter
 {
     private readonly Dictionary<ExportFormat, IFlightTaskFormatter> _formatters =

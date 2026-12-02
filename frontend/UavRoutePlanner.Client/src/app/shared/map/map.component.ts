@@ -10,6 +10,7 @@ export interface MapMarker {
   latitude: number;
   longitude: number;
   label: string;
+  name?: string;
   kind: MarkerKind;
 }
 
@@ -20,6 +21,14 @@ export interface MapClick {
 
 const DEFAULT_CENTER: L.LatLngTuple = [50.45, 30.52];
 const DEFAULT_ZOOM = 12;
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 @Component({
   selector: 'app-map',
@@ -81,9 +90,10 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     }
 
     for (const marker of this.markers()) {
+      const tag = marker.name ? `<span class="pin-name">${escapeHtml(marker.name)}</span>` : '';
       const icon = L.divIcon({
-        className: '',
-        html: `<div class="pin pin-${marker.kind}">${marker.label}</div>`,
+        className: 'pin-wrap',
+        html: `<div class="pin pin-${marker.kind}">${marker.label}</div>${tag}`,
         iconSize: [28, 28],
         iconAnchor: [14, 14]
       });

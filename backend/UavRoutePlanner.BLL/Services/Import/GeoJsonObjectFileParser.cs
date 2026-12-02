@@ -106,7 +106,6 @@ public class GeoJsonObjectFileParser : IObjectFileParser
             return;
         }
 
-        // GeoJSON: [довгота, широта].
         sink.Add(index, name, position[1].GetDouble(), position[0].GetDouble());
     }
 }

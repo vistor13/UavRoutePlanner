@@ -28,9 +28,13 @@ export class RouteHistoryComponent {
   }
 
   protected wind(route: RouteResult): string {
-    return route.windMode === 'NoWind'
-      ? 'No wind'
-      : `${route.windSpeedMs.toFixed(1)} m/s from ${route.windDirectionFromDeg.toFixed(0)}°`;
+    if (route.windMode === 'NoWind' && route.windSpeedMs === 0) {
+      return 'No wind';
+    }
+
+    const wind = `${route.windSpeedMs.toFixed(1)} m/s from ${route.windDirectionFromDeg.toFixed(0)}°`;
+
+    return route.windMode === 'NoWind' ? `Planned without wind, ${wind}` : wind;
   }
 
   protected complete(route: RouteResult): boolean {

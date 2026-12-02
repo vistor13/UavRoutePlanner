@@ -34,5 +34,7 @@ public record RouteResultDto(
 public record RouteComparisonDto(
     RouteResultDto WithWind,
     RouteResultDto NoWind,
-    int ObjectsLostDueToWind,
-    double TimeDifferenceS);
+    int ObjectsLostWhenWindIgnored,
+    double TimeDifferenceS,
+    int NoWindPlannedObjectsCount,
+    bool NoWindPlanExceedsLimit);
