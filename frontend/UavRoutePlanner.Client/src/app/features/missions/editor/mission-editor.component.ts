@@ -75,7 +75,7 @@ export class MissionEditorComponent implements OnInit {
     if (finish) result.push({ id: 'finish', ...finish, label: 'F', kind: 'finish' });
 
     this.objects().forEach((object, index) =>
-      result.push({ id: `o${index}`, latitude: object.latitude, longitude: object.longitude, label: `${index + 1}`, name: object.name?.trim() || undefined, kind: 'object' }));
+      result.push({ id: `o${index}`, latitude: object.latitude, longitude: object.longitude, label: `${objectNumber(object.name) ?? index + 1}`, name: object.name?.trim() || undefined, kind: 'object' }));
 
     return result;
   });
@@ -158,7 +158,7 @@ export class MissionEditorComponent implements OnInit {
         this.mode.set('object');
         break;
       case 'object':
-        this.addObjects([{ name: `Object ${this.objects().length + 1}`, ...point }]);
+        this.insertObject({ name: this.nextObjectName(), ...point });
         break;
     }
   }
@@ -176,6 +176,23 @@ export class MissionEditorComponent implements OnInit {
 
   protected rename(index: number, name: string): void {
     this.objects.update(list => list.map((item, i) => (i === index ? { ...item, name } : item)));
+  }
+
+  private nextObjectName(): string {
+    const used = new Set(this.objects().map(o => o.name));
+    let n = 1;
+    while (used.has(`Object ${n}`)) n++;
+    return `Object ${n}`;
+  }
+
+  private insertObject(item: EditorObject): void {
+    const n = objectNumber(item.name);
+
+    this.objects.update(list => {
+      const found = n === null ? -1 : list.findIndex(o => (objectNumber(o.name) ?? 0) > n);
+      const at = found >= 0 ? found : list.length;
+      return [...list.slice(0, at), item, ...list.slice(at)].slice(0, MAX_OBJECTS);
+    });
   }
 
   protected removeObject(index: number): void {
@@ -231,6 +248,11 @@ export class MissionEditorComponent implements OnInit {
   private addObjects(items: EditorObject[]): void {
     this.objects.update(list => [...list, ...items].slice(0, MAX_OBJECTS));
   }
+}
+
+function objectNumber(name: string | null | undefined): number | null {
+  const match = name ? /^Object (\d+)$/.exec(name) : null;
+  return match ? Number(match[1]) : null;
 }
 
 function round(value: number): number {

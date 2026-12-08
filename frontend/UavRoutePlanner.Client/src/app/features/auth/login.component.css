@@ -71,18 +71,59 @@
 
 .hero {
   position: relative;
+  min-height: 640px;
   background: var(--navy);
+  color: #fff;
   overflow: hidden;
+  isolation: isolate;
 }
 
-.hero picture {
-  display: block;
-}
-
-.hero img {
-  display: block;
+.hero-photo,
+.hero-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 50%;
+  z-index: -3;
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgba(7, 20, 43, 0.4) 0%, rgba(7, 20, 43, 0) 22%, rgba(7, 20, 43, 0) 50%, rgba(7, 20, 43, 0.88) 100%);
+}
+
+.logo {
+  position: absolute;
+  top: 36px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.tagline {
+  position: absolute;
+  left: 40px;
+  bottom: 44px;
+  margin: 0;
+  max-width: 11ch;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.tagline span {
+  color: var(--accent);
 }
 
 .panel {
@@ -477,6 +518,10 @@
     min-height: 100%;
     border-radius: 0;
     width: 100%;
+  }
+
+  .hero {
+    min-height: 200px;
   }
 
   .panel {

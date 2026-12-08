@@ -1,10 +1,18 @@
 <div class="auth-page">
   <div class="auth-shell">
-    <aside class="hero">
-      <picture>
-        <source srcset="auth/auth-hero-full.webp" type="image/webp">
-        <img src="auth/auth-hero-full.jpg" alt="UAV Route Planner. Plan routes that respect the weather: wind-aware routing, route comparison, export to Mission Planner, KML and CSV." width="1122" height="1402">
+    <aside class="hero" aria-hidden="false">
+      <picture class="hero-photo">
+        <source srcset="auth/auth-hero.webp" type="image/webp">
+        <img src="auth/auth-hero.jpg" alt="" width="1672" height="941">
       </picture>
+      <div class="hero-shade"></div>
+
+      <div class="logo">
+        <app-logo [size]="44" />
+        <span>UAV Route Planner</span>
+      </div>
+
+      <h2 class="tagline">Plan routes that respect <span>the weather.</span></h2>
     </aside>
 
     <section class="panel">
