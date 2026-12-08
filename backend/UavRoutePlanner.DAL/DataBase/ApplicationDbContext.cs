@@ -23,5 +23,4 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<RouteLegEntity> RouteLegs { get; set; } = null!;
 
-    public DbSet<WeatherForecastEntity> WeatherForecasts { get; set; } = null!;
 }

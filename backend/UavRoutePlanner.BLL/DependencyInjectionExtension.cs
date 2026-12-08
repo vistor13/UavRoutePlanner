@@ -48,11 +48,8 @@ public static class DependencyInjectionExtension
             client.BaseAddress = new Uri(options.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
-        services.AddScoped<IWeatherSource>(sp => new CachedWeatherSource(
-            sp.GetRequiredService<OpenMeteoClient>(),
-            sp.GetRequiredService<IWeatherForecastRepository>(),
-            sp.GetRequiredService<IOptions<OpenMeteoOptions>>(),
-            sp.GetRequiredService<TimeProvider>()));
+        services.AddScoped<IWeatherSource>(sp => sp.GetRequiredService<OpenMeteoClient>());
+
         services.AddScoped<IHourlyWindProvider, HourlyWindProvider>();
         services.AddScoped<IWeatherForecastService, WeatherForecastService>();
 

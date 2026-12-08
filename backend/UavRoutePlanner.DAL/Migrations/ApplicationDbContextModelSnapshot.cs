@@ -333,43 +333,6 @@ namespace UavRoutePlanner.DAL.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("UavRoutePlanner.DAL.Entities.WeatherForecastEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("FetchedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("ForecastTimeUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("HeightM")
-                        .HasColumnType("integer");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("WindDirectionFromDeg")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("WindSpeedMs")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Latitude", "Longitude", "HeightM", "ForecastTimeUtc")
-                        .IsUnique();
-
-                    b.ToTable("WeatherForecasts");
-                });
-
             modelBuilder.Entity("UavRoutePlanner.DAL.Entities.AlgorithmSettingsEntity", b =>
                 {
                     b.HasOne("UavRoutePlanner.DAL.Entities.MissionEntity", "Mission")

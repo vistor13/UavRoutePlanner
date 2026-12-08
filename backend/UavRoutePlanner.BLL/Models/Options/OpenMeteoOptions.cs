@@ -8,8 +8,5 @@ public class OpenMeteoOptions
 
     public int ForecastDays { get; set; } = 3;
 
-  
-    public int CacheMinutes { get; set; } = 60;
-
     public int TimeoutSeconds { get; set; } = 15;
 }

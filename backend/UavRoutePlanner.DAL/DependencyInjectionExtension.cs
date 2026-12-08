@@ -19,7 +19,6 @@ public static class DependencyInjectionExtension
         services.AddScoped<IUavProfilePhotoRepository, UavProfilePhotoRepository>();
         services.AddScoped<IMissionRepository, MissionRepository>();
         services.AddScoped<IRouteResultRepository, RouteResultRepository>();
-        services.AddScoped<IWeatherForecastRepository, WeatherForecastRepository>();
 
         return services;
     }
