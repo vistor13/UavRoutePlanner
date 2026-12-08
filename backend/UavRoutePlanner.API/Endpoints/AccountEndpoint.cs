@@ -14,8 +14,7 @@ public static class AccountEndpoint
             .RequireAuthorization();
 
         group.MapGet("me", GetProfile);
-        group.MapPut("password", ChangePassword)
-            .RequireRateLimiting(RateLimitingExtensions.AuthPolicy);
+        group.MapPut("password", ChangePassword);
     }
 
     private static async Task<IResult> GetProfile(

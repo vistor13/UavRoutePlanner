@@ -10,8 +10,7 @@ public static class AuthEndpoint
     public static void MapAuthEndpoint(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("api/auth")
-            .WithTags("Auth")
-            .RequireRateLimiting(RateLimitingExtensions.AuthPolicy);
+            .WithTags("Auth");
 
         group.MapPost("register", Register);
         group.MapPost("login", Login);

@@ -21,7 +21,6 @@ public static class WebApplicationExtensions
         services.AddSwaggerGenServicePortfolio();
         services.AddBLLLayer(configuration);
         services.AddJwtAuthentication(configuration);
-        services.AddAuthRateLimiting();
         services.AddCors(options =>
         {
             options.AddPolicy(CorsPolicy, policy => policy
@@ -41,7 +40,6 @@ public static class WebApplicationExtensions
         }
 
         app.UseCors(CorsPolicy);
-        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
 
